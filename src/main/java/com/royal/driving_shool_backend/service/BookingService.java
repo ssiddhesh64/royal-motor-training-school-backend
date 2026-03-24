@@ -2,6 +2,8 @@ package com.royal.driving_shool_backend.service;
 
 import com.royal.driving_shool_backend.dto.BookingResponse;
 import com.royal.driving_shool_backend.dto.CreateBookingRequest;
+import com.royal.driving_shool_backend.exception.ResourceNotFoundException;
+import com.royal.driving_shool_backend.exception.SlotFullException;
 import com.royal.driving_shool_backend.model.Booking;
 import com.royal.driving_shool_backend.model.Slot;
 import com.royal.driving_shool_backend.model.User;
@@ -33,13 +35,13 @@ public class BookingService {
     Slot slot = slotRepository.findByIdForUpdate(request.getSlotId());
 
     if (slot.getBookedCount() >= slot.getCapacity()) {
-      throw new RuntimeException("Slot is full");
+      throw new SlotFullException("Slot is already full");
     }
 
     User user =
         userRepository
             .findById(request.getUserId())
-            .orElseThrow(() -> new RuntimeException("User not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
     Booking booking = new Booking();
     booking.setUser(user);
